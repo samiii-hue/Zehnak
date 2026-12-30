@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Little Explorer - Zehnak</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap"
+          rel="stylesheet">
+</head>
+
+<body class="game-page">
+
+    <h1>🌈 Little Explorer</h1>
+
+    <p>Welcome to the Toy Room!</p>
+
+    <div class="game-info">
+        <span id="score">⭐ Score: 0</span>
+        <span id="level">Level: 1 / 3</span>
+    </div>
+
+    <div class="progress-box">
+        <div id="progress"></div>
+    </div>
+
+    <div class="stats">
+        <span id="attempts">Attempts: 0</span>
+        <span id="mistakes">Mistakes: 0</span>
+    </div>
+
+    <div class="mission">
+        <h2 id="question">Find the ball! ⚽</h2>
+        <p id="hint">Look carefully around the room!</p>
+    </div>
+
+    <div class="scene">
+
+        <img
+            src="{{ url_for('static', filename='playroom.png') }}"
+            alt="A colorful children's playroom"
+        >
+
+        <button type="button"
+                class="hotspot ball"
+                onclick="checkAnswer('ball')"
+                aria-label="Ball">
+        </button>
+
+        <button type="button"
+                class="hotspot duck"
+                onclick="checkAnswer('duck')"
+                aria-label="Duck">
+        </button>
+
+        <button type="button"
+                class="hotspot star"
+                onclick="checkAnswer('star')"
+                aria-label="Star">
+        </button>
+
+    </div>
+
+    <h2 id="message"></h2>
+
+    <div class="game-actions">
+
+        <button onclick="showHint()">
+            💡 Give me a hint
+        </button>
+
+        <button onclick="resetGame()">
+            🔄 Play Again
+        </button>
+
+        <a href="/" class="back-button">
+            🏠 Home
+        </a>
+
+    </div>
+
+    <script>
+
+        const targets = [
+            {
+                name: "ball",
+                question: "Find the ball! ⚽"
+            },
+            {
+                name: "duck",
+                question: "Find the duck! 🐥"
+            },
+            {
+                name: "star",
+                question: "Find the star! ⭐"
+            }
+        ];
+
+        let currentLevel = 0;
+        let score = 0;
+        let attempts = 0;
+        let mistakes = 0;
+        let completed = false;
+
+        // Record the game start time
+        let startTime = Date.now();
+
+        // Prevent saving the same game more than once
+        let resultSaved = false;
+
+
+        function checkAnswer(answer) {
+
+            if (completed) {
+                return;
+            }
+
+            attempts++;
+
+            if (answer === targets[currentLevel].name) {
+
+                score += 10;
+                currentLevel++;
+
+                if (currentLevel === targets.length) {
+
+                    completed = true;
+
+                    document.getElementById("question").innerText =
+                        "You completed all levels! 🎉";
+
+                    document.getElementById("message").innerText =
+                        "Amazing! You are a great explorer! 🌟";
+
+                    document.getElementById("level").innerText =
+                        "All Levels Completed!";
+
+                    // Save the result after the final level
+                    saveResult();
+
+                } else {
+
+                    document.getElementById("question").innerText =
+                        targets[currentLevel].question;
+
+                    document.getElementById("message").innerText =
+                        "Great job! You found it! 🎉";
+
+                    document.getElementById("hint").innerText =
+                        "Find the next object!";
+
+                    document.getElementById("level").innerText =
+                        "Level: " + (currentLevel + 1) + " / 3";
+
+                }
+
+            } else {
+
+                mistakes++;
+
+                document.getElementById("message").innerText =
+                    "Not this one! Try again! 💗";
+
+            }
+
+            updateStats();
+
+        }
+
+
+        function updateStats() {
+
+            document.getElementById("score").innerText =
+                "⭐ Score: " + score;
+
+            document.getElementById("attempts").innerText =
+                "Attempts: " + attempts;
+
+            document.getElementById("mistakes").innerText =
+                "Mistakes: " + mistakes;
+
+            document.getElementById("progress").style.width =
+                (currentLevel / targets.length * 100) + "%";
+
+        }
+
+
+        function showHint() {
+
+            if (completed) {
+                return;
+            }
+
+            document.getElementById("hint").innerText =
+                "Look for: " + targets[currentLevel].name + " 👀";
+
+        }
+
+
+        async function saveResult() {
+
+            if (resultSaved) {
+                return;
+            }
+
+            resultSaved = true;
+
+            const duration = Math.floor(
+                (Date.now() - startTime) / 1000
+            );
+
+            const gameData = {
+                score: score,
+                attempts: attempts,
+                mistakes: mistakes,
+                completed_levels: currentLevel,
+                duration_seconds: duration
+            };
+
+            try {
+
+                const response = await fetch("/save-result", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(gameData)
+                });
+
+                if (!response.ok) {
+                    throw new Error("Could not save result");
+                }
+
+                document.getElementById("message").innerText =
+                    "Amazing! Your result was saved! 🌟";
+
+            } catch (error) {
+
+                resultSaved = false;
+
+                document.getElementById("message").innerText =
+                    "Your game is complete, but saving failed. Please try again.";
+
+                console.error(error);
+
+            }
+
+        }
+
+
+        function resetGame() {
+
+            currentLevel = 0;
+            score = 0;
+            attempts = 0;
+            mistakes = 0;
+            completed = false;
+
+            // Start a new game session
+            startTime = Date.now();
+            resultSaved = false;
+
+            document.getElementById("question").innerText =
+                targets[0].question;
+
+            document.getElementById("hint").innerText =
+                "Look carefully around the room!";
+
+            document.getElementById("message").innerText = "";
+
+            document.getElementById("level").innerText =
+                "Level: 1 / 3";
+
+            updateStats();
+
+        }
+
+    </script>
+
+</body>
+</html>

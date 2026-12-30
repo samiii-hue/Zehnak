@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Parent Dashboard - Zehnak</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        .dashboard {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 20px;
+            border-radius: 18px;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        .dashboard table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .dashboard th,
+        .dashboard td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .dashboard th {
+            background: #e9ddff;
+        }
+
+        .dashboard tr:nth-child(even) {
+            background: #faf7ff;
+        }
+
+        .empty-message {
+            padding: 25px;
+            text-align: center;
+        }
+
+        .dashboard-back {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            padding: 12px 20px;
+            background: #d9c6ff;
+            color: #333;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+<div style="text-align: right; margin: 15px;">
+    <form action="/parent-logout" method="POST">
+        <button type="submit"
+                style="padding: 10px 20px;
+                       background: #e8dcff;
+                       color: #49356b;
+                       border: none;
+                       border-radius: 12px;
+                       font-weight: bold;
+                       cursor: pointer;">
+            🚪 Logout
+        </button>
+    </form>
+</div>
+
+        <h1>🌈 Parent Dashboard</h1>
+
+<div class="stats-container">
+
+    <div class="stat-card pink">
+        <h2>{{ total_score }}</h2>
+        <p>⭐ Total Score</p>
+    </div>
+
+    <div class="stat-card blue">
+        <h2>{{ total_attempts }}</h2>
+        <p>🎯 Total Attempts</p>
+    </div>
+
+    <div class="stat-card purple">
+        <h2>{{ total_mistakes }}</h2>
+        <p>❌ Total Mistakes</p>
+    </div>
+
+    <div class="stat-card green">
+        <h2>{{ total_levels }}</h2>
+        <p>🏆 Completed Levels</p>
+    </div>
+
+</div>
+
+        <p>Game results and learning progress</p>
+
+        <div class="dashboard-card">
+
+            <h2>📊 Game Results</h2>
+
+            {% if results %}
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Game</th>
+                        <th>Score</th>
+                        <th>Attempts</th>
+                        <th>Mistakes</th>
+                        <th>Completed Levels</th>
+                        <th>Duration</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for result in results %}
+
+                    <tr>
+                        <td>{{ result["game_name"] }}</td>
+                        <td>{{ result["score"] }}</td>
+                        <td>{{ result["attempts"] }}</td>
+                        <td>{{ result["mistakes"] }}</td>
+                        <td>{{ result["completed_levels"] }}</td>
+                        <td>{{ result["duration_seconds"] }} sec</td>
+                        <td>{{ result["created_at"] }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            {% else %}
+
+            <div class="empty-message">
+                <h3>No game results yet! 🎮</h3>
+                <p>Complete a game to see its results here.</p>
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <a href="/" class="dashboard-back">
+            🏠 Back to Home
+        </a>
+
+    </div>
+
+</body>
+</html>
+
+
+<div class="dashboard-card">
+
+    <h2>📊 Recent Game Scores</h2>
+
+    {% if chart_results %}
+
+        <div class="chart-container">
+
+            {% for row in chart_results %}
+
+                <div class="chart-item">
+
+                    <div class="chart-info">
+                        <span>Game #{{ row["id"] }}</span>
+                        <strong>{{ row["score"] }} points</strong>
+                    </div>
+
+                    <div class="chart-background">
+
+                        <div class="chart-bar"
+                             style="width: {% if max_score > 0 %}{{ (row['score'] / max_score * 100)|round(1) }}{% else %}0{% endif %}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <p>No game results available yet.</p>
+
+    {% endif %}
+
+</div>

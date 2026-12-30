@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Parent Login - Zehnak</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        .login-card {
+            max-width: 420px;
+            margin: 70px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 22px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .login-card input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #e3d5fa;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+
+        .login-card button {
+            padding: 12px 25px;
+            background: #d9c6ff;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .error-message {
+            color: #d9534f;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-card">
+
+        <h1>🔐 Parent Area</h1>
+
+        {% if setup_mode %}
+
+            <h2>Create Your Password</h2>
+
+            <p>Set a private password for the parent dashboard.</p>
+
+            <form method="POST" action="/parent-login">
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="New password"
+                    minlength="8"
+                    required
+                >
+
+                <input
+                    type="password"
+                    name="confirm_password"
+                    placeholder="Confirm password"
+                    minlength="8"
+                    required
+                >
+
+                <button type="submit">
+                    Create Password
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <h2>Welcome Back!</h2>
+
+            <p>Enter your parent password.</p>
+
+            <form method="POST" action="/parent-login">
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter password"
+                    required
+                >
+
+                <button type="submit">
+                    Login
+                </button>
+
+            </form>
+
+        {% endif %}
+
+        {% if error %}
+            <p class="error-message">{{ error }}</p>
+        {% endif %}
+
+        <a href="/" class="back-link">
+            🏠 Back to Home
+        </a>
+
+    </div>
+
+</body>
+</html>

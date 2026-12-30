@@ -1,0 +1,19 @@
+﻿# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+.venv/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Secret files
+.env
+.zehnak_secret
+
+# Editor files
+.vscode/

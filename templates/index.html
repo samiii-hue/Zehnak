@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Zehnak</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        .parent-area {
+            margin: 35px auto;
+            text-align: center;
+        }
+
+        .parent-button {
+            display: inline-block;
+            padding: 13px 25px;
+            background: #e8dcff;
+            color: #49356b;
+            border-radius: 15px;
+            text-decoration: none;
+            font-weight: 800;
+            border: 2px solid #d5c1fa;
+        }
+
+        .parent-button:hover {
+            background: #d9c6ff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Welcome to Zehnak! 🌈</h1>
+
+    <p>Let's play and learn together!</p>
+
+    <div class="games">
+
+        <a href="/find-objects" class="game-button pink">
+            🔍 Find the Objects
+        </a>
+
+        <div class="game-button purple disabled">
+            😊 Recognize Emotions
+            <small>Coming Soon</small>
+        </div>
+
+        <div class="game-button green disabled">
+            🧩 Picture-Word Matching
+            <small>Coming Soon</small>
+        </div>
+
+        <div class="game-button yellow disabled">
+            ⭐ Puzzle Game
+            <small>Coming Soon</small>
+        </div>
+
+    </div>
+
+    <div class="parent-area">
+
+        <a href="/parent-login" class="parent-button">
+            🔐 Parent Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>
